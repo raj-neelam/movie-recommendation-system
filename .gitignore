@@ -1,0 +1,6 @@
+# the raw MovieLens files (about 950 MB) and local secrets stay on your computer
+notebooks/data/
+.env
+.venv/
+__pycache__/
+.ipynb_checkpoints/

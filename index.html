@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie Bucket | Recommendations from films you love</title>
+<meta name="description" content="Put your favourite movies in a bucket and get recommendations learned from 32 million ratings. The model runs in your browser.">
+<meta name="theme-color" content="#171717">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171717'/%3E%3Cpath d='M7 11h18l-2.4 14H9.4zM10 11a6 6 0 0 1 12 0' fill='none' stroke='%23d3a40e' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('movie-theme')||'dark'}catch(e){}</script>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+<symbol id="i-bucket" viewBox="0 0 24 24"><path d="M4 8h16l-2 12.5H6zM6.5 8a5.5 5.5 0 0 1 11 0"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-hide" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 20 20 4"/></symbol>
+<symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/></symbol>
+</defs></svg>
+<a class="skip" href="#picks">Skip to recommendations</a>
+
+<header class="bar wrap">
+  <a class="name" href="#top"><svg><use href="#i-bucket"/></svg>Movie Bucket</a>
+  <nav aria-label="Main"><a href="#browse">Browse</a><a href="#how">How it works</a><a href="https://github.com/raj-neelam/movie-recommendation-system">Code</a></nav>
+  <button class="round" id="theme" aria-label="Switch between light and dark"><svg><use href="#i-theme"/></svg></button>
+</header>
+
+<main id="top">
+<section class="hero wrap"><div>
+  <h1>Bucket your favourite movies</h1>
+  <p class="sub">Get films loved by people with your taste</p>
+  <p class="lead">Add three or more films you love. The page finds what people who liked the same films also loved. It learned from <span id="n-likes">15.8 million</span> likes, and it runs in your browser, so your bucket stays on this device.</p>
+  <div class="search" id="search">
+    <svg><use href="#i-search"/></svg>
+    <input id="q" type="search" placeholder="Search a movie you love" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="found" aria-label="Search a movie you love">
+    <ul id="found" role="listbox" aria-label="Movies found" hidden></ul>
+  </div>
+  <p class="starters" id="starters"><span>Or start with</span></p>
+  </div>
+  <div class="pail" aria-hidden="true"><div class="sticks" id="sticks"></div>
+    <svg viewBox="0 0 368 192"><path d="M34 62h300l-24 126H58z" fill="var(--box)" stroke="var(--gold)" stroke-width="5" stroke-linejoin="round"/><path d="M22 44h324v20H22z" fill="var(--gold)"/><path d="M50 104h268M56 146h256" stroke="var(--line)" stroke-width="3"/></svg></div>
+</section>
+
+<section class="desk wrap" id="picks" aria-label="Your bucket and recommendations">
+  <aside class="bucket" id="bucket">
+    <header><h2>Your bucket <span id="count">0</span></h2><button class="plain" id="clear" hidden>Empty it</button></header>
+    <ul id="inside"></ul>
+    <p class="note" id="bucket-note"></p>
+  </aside>
+  <div class="picks">
+    <header>
+      <div><h2>Recommended for you</h2><p class="note" id="picks-note" aria-live="polite"></p></div>
+      <div class="tools">
+        <fieldset class="seg" id="fame"><legend class="vh">How famous</legend>
+          <label><input type="radio" name="g" value="0"><span>Well known</span></label>
+          <label><input type="radio" name="g" value="0.15" checked><span>Balanced</span></label>
+          <label><input type="radio" name="g" value="0.4"><span>Hidden gems</span></label>
+        </fieldset>
+        <label class="pick"><span class="vh">Genre</span><select id="p-genre"><option value="">Any genre</option></select></label>
+        <label class="pick"><span class="vh">Years</span><select id="p-year"><option value="0">Any year</option><option value="2015">2015 and newer</option><option value="2000">2000 and newer</option><option value="1980">1980 and newer</option><option value="-1980">Before 1980</option></select></label>
+      </div>
+    </header>
+    <ul class="grid" id="recs"></ul><div class="edge" id="recs-edge"></div>
+  </div>
+</section>
+
+<section class="wrap block" id="browse">
+  <h2 class="big">Browse the shelf</h2>
+  <p class="sub">Add anything you already love</p>
+  <div class="chips" id="chips" role="group" aria-label="Genre"></div>
+  <ul class="grid wide" id="shelf"></ul>
+  <p class="center"><button class="btn" id="more">Show more films</button></p>
+</section>
+
+<section class="how" id="how"><div class="wrap">
+  <h2 class="big">How it works</h2>
+  <p class="sub">One table, one addition, no black box</p>
+
+  <div class="part">
+    <div class="say"><h3>Every film has a row of links</h3>
+      <p>The model is one big table. Each row belongs to a film and says how strongly liking it points to every other film. To recommend, the page takes the rows of the films in your bucket and <b>adds them up</b>. The highest totals win.</p>
+      <p>This is your bucket right now, with the real numbers (times 1,000). A blank means the film is not among the 100 strongest links.</p></div>
+    <div class="sheet" id="sheet" tabindex="0" role="region" aria-label="Live calculation"></div>
+  </div>
+
+  <div class="part flip">
+    <div class="say"><h3>A map of taste</h3>
+      <p>Each dot is one of the 4,000 best-known films. Nobody told the computer about genres here: films end up close together because <b>the same people love them</b>.</p>
+      <p>Your bucket is yellow and your recommendations are blue. Point at a dot to see its name, or select it to open the film.</p>
+      <p class="chips" id="map-chips"></p></div>
+    <figure class="map"><canvas id="map" tabindex="0" role="img" aria-label="Map of 4,000 films grouped by who likes them"></canvas><div class="tip" id="tip" hidden></div></figure>
+  </div>
+
+  <div class="part">
+    <div class="say"><h3>How it learned</h3>
+      <p>The data is MovieLens 32M: 32 million star ratings from <span id="n-people">200,948</span> people.</p></div>
+    <ol class="steps">
+      <li><b>Keep the likes</b><span>Four stars or more counts as a like. People who like thousands of films get a smaller vote each time, so they don't drown out everyone else.</span></li>
+      <li><b>Hide and guess</b><span>Hide 95% of what each person liked, then find the table that best guesses all of it from the few films left. If two films go together only because both go with a third, the credit goes to the third.</span></li>
+      <li><b>Mix in the words</b><span>Nearly everyone loves The Shawshank Redemption, whatever else they like. So a link counts for more when two films also share genres and the words people use for them, such as “time travel” or “twist ending”.</span></li>
+      <li><b>Shrink it</b><span>Keep the 100 strongest links per film, one byte each. The table goes from 257 million numbers to about 5 MB, and your browser downloads only the pieces it needs.</span></li>
+    </ol>
+  </div>
+
+  <div class="part flip">
+    <div class="say"><h3>Is it any good?</h3>
+      <p>We took <span id="n-test">5,000</span> people the model had never seen, put five films they liked in the bucket, and hid the rest. The bar shows how many of the 10 recommendations were films they really had liked.</p>
+      <p id="trade"></p>
+      <p>The true rate is higher than this, because a good film they never rated counts as a miss.</p></div>
+    <div class="bars" id="bars"></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="wrap">
+  <p>Built by <a href="https://rajgaurav.site">Raj Neelam Gaurav</a>. Ratings and tags: <a href="https://grouplens.org/datasets/movielens/32m/">MovieLens 32M</a> by GroupLens, for non-commercial use. F. Maxwell Harper and Joseph A. Konstan, 2015, <a href="https://doi.org/10.1145/2827872">The MovieLens Datasets</a>. GroupLens does not endorse this page.</p>
+  <p>Posters: <a href="https://www.themoviedb.org/">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</footer>
+
+<a class="dock" id="dock" href="#picks" hidden><svg><use href="#i-bucket"/></svg><span></span></a>
+<dialog id="film" aria-label="Film details"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/posters.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/explain.js"></script>
+</body>
+</html>
